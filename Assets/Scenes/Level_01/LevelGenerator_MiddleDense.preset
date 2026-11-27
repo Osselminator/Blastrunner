@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!181963792 &2655988077585873504
+Preset:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LevelGenerator_MiddleDense
+  m_TargetType:
+    m_NativeTypeID: 114
+    m_ManagedTypePPtr: {fileID: 11500000, guid: 30ed322057d30f8449097cc99327511f, type: 3}
+    m_ManagedTypeFallback: 
+  m_Properties:
+  - target: {fileID: 0}
+    propertyPath: m_Enabled
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorHideFlags
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorClassIdentifier
+    value: Assembly-CSharp::LevelGenerator
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: levelStyle
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: areaWidth
+    value: 60
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: areaDepth
+    value: 60
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: floorY
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: gridSize
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: gridRandomOffset
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: blockPadding
+    value: 0.5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: dropHeight
+    value: 50
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: dropDuration
+    value: 0.2
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: staggerDelay
+    value: 0.02
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: blockPrefabs.Array.size
+    value: 9
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[0]'
+    value: 
+    objectReference: {fileID: 6493357823948660674, guid: 94158f97bd205d94792a4a3baa2179f1, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[1]'
+    value: 
+    objectReference: {fileID: 3798449354785117073, guid: 4dd66234cf89f17448bb96060ef1f68b, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[2]'
+    value: 
+    objectReference: {fileID: 6261137301497708938, guid: 2d2132a5d3952d149b9170f677ea95c7, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[3]'
+    value: 
+    objectReference: {fileID: 7755302520152988145, guid: 4455894a86a599842a08e3fa47a8178d, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[4]'
+    value: 
+    objectReference: {fileID: 2450213498728693709, guid: f3fb9c32ef4085843998cc35769d29b6, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[5]'
+    value: 
+    objectReference: {fileID: 4779803733281233516, guid: c969cba0ebde26d45adf056b2fb30071, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[6]'
+    value: 
+    objectReference: {fileID: 7271655277359326465, guid: 1bfee28eaad5dc04e98ea6429909237a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[7]'
+    value: 
+    objectReference: {fileID: 1417140563670775914, guid: b61a958ed871a4149a90df69a743e05f, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'blockPrefabs.Array.data[8]'
+    value: 
+    objectReference: {fileID: 8172587516946585196, guid: 7f0854c9949d0b041b37af38c8535475, type: 3}
+  - target: {fileID: 0}
+    propertyPath: minBlocks
+    value: 55
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxBlocks
+    value: 75
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: minBlockScale
+    value: 0.4
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxBlockScale
+    value: 0.8
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: rampPrefabs.Array.size
+    value: 2
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'rampPrefabs.Array.data[0]'
+    value: 
+    objectReference: {fileID: 704692906780840319, guid: 8ff02bf5b0e001d45b3734b01dae96aa, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'rampPrefabs.Array.data[1]'
+    value: 
+    objectReference: {fileID: 7922842178057414597, guid: fb836c802a5d50147b6c654db6c50f6a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: minRamps
+    value: 45
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxRamps
+    value: 55
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stackChance
+    value: 0.5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stackContinueChance
+    value: 0.6
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxTowerHeight
+    value: 30
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: collectiblePrefabs.Array.size
+    value: 3
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: 'collectiblePrefabs.Array.data[0]'
+    value: 
+    objectReference: {fileID: 4537003584847355085, guid: 1b84055662ed2824cb74ba3131bd234a, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'collectiblePrefabs.Array.data[1]'
+    value: 
+    objectReference: {fileID: 6325340118604069369, guid: c53814251f567cd4a8b722a286e7db65, type: 3}
+  - target: {fileID: 0}
+    propertyPath: 'collectiblePrefabs.Array.data[2]'
+    value: 
+    objectReference: {fileID: 1668332913879698091, guid: 7bb851e711008ce4187f0fb671da2f82, type: 3}
+  - target: {fileID: 0}
+    propertyPath: collectibleHeight
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: collectibleClearanceRadius
+    value: 5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: floorPrefab
+    value: 
+    objectReference: {fileID: 3647686606774131413, guid: b004a17fec215f046b25d04331bc8c20, type: 3}
+  - target: {fileID: 0}
+    propertyPath: floorNativeSize
+    value: 60
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: deliveryZonePrefab
+    value: 
+    objectReference: {fileID: 1183455413105345149, guid: b3f08d3a6b2d0d8488cf9eb8231e3ac8, type: 3}
+  - target: {fileID: 0}
+    propertyPath: exitPrefab
+    value: 
+    objectReference: {fileID: 6075954941333869595, guid: 9026603ae3a63f047beb8d29f4063d3b, type: 3}
+  - target: {fileID: 0}
+    propertyPath: spawnPointPrefab
+    value: 
+    objectReference: {fileID: 9206078194767238727, guid: f11347bfe07fc7d41841a5e4b29e4bb5, type: 3}
+  - target: {fileID: 0}
+    propertyPath: keyObjectClearanceRadius
+    value: 10
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: deliveryZoneHeight
+    value: 0.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: exitHeight
+    value: 0.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: elevatedPlacementChance
+    value: 0.5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStonePrefab
+    value: 
+    objectReference: {fileID: 6728617602397749820, guid: 2a62c02ebfd2cd8478193661d57caafa, type: 3}
+  - target: {fileID: 0}
+    propertyPath: minStepStones
+    value: 35
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxStepStones
+    value: 63
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneMinHeight
+    value: 3
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneMaxHeight
+    value: 35
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneHelperOffset
+    value: 5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneAvoidRadius
+    value: 4
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneSeparation
+    value: 5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: stepStoneRevealDelay
+    value: 0.05
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cloudSpawner
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cubeGrassPrefab
+    value: 
+    objectReference: {fileID: 8660274678885631811, guid: d23bec7d5421c4843bb9a72e68d05f35, type: 3}
+  - target: {fileID: 0}
+    propertyPath: minClusters
+    value: 60
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxClusters
+    value: 70
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: minCubesPerCluster
+    value: 30
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxCubesPerCluster
+    value: 40
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: clusterRadius
+    value: 1.75
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cubeGrassMaxSize
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cubeGrassRevealDelay
+    value: 0.01
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cubeGrassTriggerRadius
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: cubeGrassMaxTilt
+    value: 25
+    objectReference: {fileID: 0}
+  m_ExcludedProperties: []
+  m_CoupledType:
+    m_NativeTypeID: 0
+    m_ManagedTypePPtr: {fileID: 0}
+    m_ManagedTypeFallback: 
+  m_CoupledProperties: []
