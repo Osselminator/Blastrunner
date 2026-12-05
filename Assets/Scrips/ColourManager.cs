@@ -143,7 +143,6 @@ public class ColourManager : MonoBehaviour
         }
 
         r.sharedMaterial = _currentScheme.floorMaterial;
-        Debug.Log($"🎨 Floor coloured: {_currentScheme.floorMaterial.name}");
     }
 
     float GetBlockHeight(GameObject block)

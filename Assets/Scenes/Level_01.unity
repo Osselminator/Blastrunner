@@ -630,7 +630,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 301070025}
-  - component: {fileID: 301070024}
   - component: {fileID: 301070023}
   m_Layer: 0
   m_Name: FX
@@ -692,19 +691,6 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 1, y: 1, z: 1}
---- !u!114 &301070024
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 301070022}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e913d0f6efac1784ea076aaa0d3980ce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
-  defaultForce: 1
 --- !u!4 &301070025
 Transform:
   m_ObjectHideFlags: 0
@@ -2545,19 +2531,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5103471672139643978, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       propertyPath: m_NormalizedViewPortRect.x
-      value: 0.11904761
-      objectReference: {fileID: 0}
-    - target: {fileID: 5103471672139643978, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
-      propertyPath: m_NormalizedViewPortRect.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5103471672139643978, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
+      propertyPath: m_NormalizedViewPortRect.y
+      value: 0.125
+      objectReference: {fileID: 0}
+    - target: {fileID: 5103471672139643978, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       propertyPath: m_NormalizedViewPortRect.width
-      value: 0.7619048
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5103471672139643978, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       propertyPath: m_NormalizedViewPortRect.height
-      value: 1
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 5173350738954225227, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3433,9 +3419,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4521645902205909639, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       insertIndex: 11
       addedObject: {fileID: 711219435}
-    - targetCorrespondingSourceObject: {fileID: 235913710136535766, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 711219433}
     - targetCorrespondingSourceObject: {fileID: 359698150861975746, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1049946383}
@@ -3451,52 +3434,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90376383ba062eb4f84e7c21c42c6540, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelector
---- !u!1 &711219432 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 235913710136535766, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}
-  m_PrefabInstance: {fileID: 711219430}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &711219433
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 711219432}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 210dbaff38b312144aa9d1fef0d2834b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterAudio
-  levelStartSound: {fileID: 0}
-  footstepSoundLeft: {fileID: 0}
-  footstepSoundRight: {fileID: 0}
-  minSpeedToStep: 1
-  stepIntervalSlow: 0.5
-  stepIntervalFast: 0.25
-  jumpSounds:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  doubleJumpSound: {fileID: 8300000, guid: d0ae0ed054600654e98d4d7af9772fac, type: 3}
-  somersaultSound: {fileID: 8300000, guid: 702cc23ff11a40f458d5e924c051bbd8, type: 3}
-  landSoftSound: {fileID: 8300000, guid: 6b5fd710176b34143b531f31b2ff373b, type: 3}
-  landHardSound: {fileID: 8300000, guid: 6b5fd710176b34143b531f31b2ff373b, type: 3}
-  edgeWobbleSound: {fileID: 0}
-  glideSound: {fileID: 8300000, guid: 75a4d0a4752e43a4f8d365f9037090bd, type: 3}
-  idleSounds:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  pickupSound: {fileID: 8300000, guid: a75b47fb5393eec4fb2e498724e10271, type: 3}
-  bombArmedSound: {fileID: 8300000, guid: 56097fae1f915a3458408924a19adfe7, type: 3}
-  deliverSound: {fileID: 8300000, guid: 7ad96896b1f4e4a4eb0eb2f62d5ca8e4, type: 3}
-  footstepVolume: 0.6
-  movementVolume: 0.8
-  glideVolume: 0.8
-  idleVolume: 0.5
-  gameplayVolume: 1
-  fadeOutFrames: 0.05
 --- !u!1 &711219434 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4521645902205909639, guid: 5e3516462341e1c4d808b8dda824e16a, type: 3}

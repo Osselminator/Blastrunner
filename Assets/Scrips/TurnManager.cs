@@ -292,7 +292,7 @@ public class TurnManager : MonoBehaviour
         }
 
         DeliveryZone dz = FindAnyObjectByType<DeliveryZone>();
-        if (dz != null) dz.Reset();
+        if (dz != null) dz.ResetZone();
 
         LevelExit exit = FindAnyObjectByType<LevelExit>();
         if (exit != null)

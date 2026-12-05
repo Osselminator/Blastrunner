@@ -74,7 +74,7 @@ public class DeliveryZone : MonoBehaviour
             Debug.LogWarning("No CoffinExplode reference on DeliveryZone!");
     }
 
-    public void Reset()
+    public void ResetZone()
     {
         _delivered = false;
 

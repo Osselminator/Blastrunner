@@ -95,10 +95,7 @@ public class HintSystem : MonoBehaviour
 
         BombPart nearest = FindNearestUncollectedPart(player.transform.position);
         if (nearest == null)
-        {
-            Debug.Log("HintSystem: no uncollected parts to hint at");
             return;
-        }
 
         if (beamPrefab == null)
         {

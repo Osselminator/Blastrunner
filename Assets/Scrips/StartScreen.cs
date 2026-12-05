@@ -129,7 +129,7 @@ public class StartScreen : MonoBehaviour
         if (SetCarrier.Instance != null) Destroy(SetCarrier.Instance.gameObject);
         if (PlayerManager.Instance != null) Destroy(PlayerManager.Instance.gameObject);
 
-        _arenaIndex        = PlayerPrefs.GetInt(PREF_ARENA,   0);
+        _arenaIndex        = PlayerPrefs.GetInt(PREF_ARENA,   1);   // 1 = City, same default as LevelGenerator
         _densityIndex      = PlayerPrefs.GetInt(PREF_DENSITY, 30);
         _styleIndex        = PlayerPrefs.GetInt(PREF_STYLE,   0);
         _towerChanceIndex  = PlayerPrefs.GetInt(PREF_TOWERS,  50);

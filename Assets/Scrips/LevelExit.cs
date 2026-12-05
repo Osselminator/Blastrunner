@@ -179,7 +179,6 @@ public class LevelExit : MonoBehaviour
     void TriggerExit()
     {
         _isLoading = true;
-        Debug.Log("LevelExit: TriggerExit called!");
 
         if (exitSound != null)
         {
@@ -249,7 +248,6 @@ public class LevelExit : MonoBehaviour
     void FinishExit()
     {
         TurnManager tm = FindAnyObjectByType<TurnManager>();
-        Debug.Log("LevelExit: TurnManager found=" + (tm != null));
         if (tm != null)
             tm.OnPlayerFinished();
         else
