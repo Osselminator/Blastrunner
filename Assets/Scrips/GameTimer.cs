@@ -92,7 +92,7 @@ public class GameTimer : MonoBehaviour
                 if (second != _lastInspectionSecond)
                 {
                     _lastInspectionSecond = second;
-                    inspectionText.text = "INSPECT\n" + second.ToString() + "s\n\nPRESS Y TO GO!";
+                    inspectionText.text = "INSPECT\n" + second.ToString() + "s\n\nPRESS Y / ENTER TO GO!";
                 }
             }
             else

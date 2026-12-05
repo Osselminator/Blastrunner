@@ -67,7 +67,10 @@ public class HintSystem : MonoBehaviour
         _wasRunningLastFrame = running;
 
         // Toggle handling — only while the run is active (not during inspection)
-        if (running && Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame)
+        bool hintPressed =
+            (Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame) ||
+            (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame);
+        if (running && hintPressed)
         {
             if (_activeBeam != null)
                 DeactivateBeam();

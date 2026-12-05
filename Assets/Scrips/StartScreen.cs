@@ -286,7 +286,7 @@ public class StartScreen : MonoBehaviour
         _slideIndex = 0;
         mainMenuPanel?.SetActive(false);
         howToPlayPanel?.SetActive(true);
-        if (slideHint != null) slideHint.text = "◄ ► to navigate    B to exit";
+        if (slideHint != null) slideHint.text = "◄ ► to navigate    B / Esc to exit";
         DrawSlide();
     }
 
@@ -548,7 +548,7 @@ public class StartScreen : MonoBehaviour
                 string nm = (ci >= 0 && ci < CHAR_NAMES.Length) ? CHAR_NAMES[ci] : "?";
                 sb.AppendLine("  Player " + p + ": " + Active(nm));
             }
-            sb.AppendLine("\n" + Active("A") + " confirm    " + Active("B") + " change");
+            sb.AppendLine("\n" + Active("A / Enter") + " confirm    " + Active("B / Esc") + " change");
             characterMenuText.text = sb.ToString();
 
             // Keep the last selected character in the preview

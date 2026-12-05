@@ -3274,9 +3274,9 @@ MonoBehaviour:
   - image: {fileID: 21300000, guid: 5a5eb8526740a264988ceb0327de57b3, type: 3}
     caption: STUDY THE LEVEL\nFind the 3 bomb parts & remember before the clock starts
   - image: {fileID: 21300000, guid: e953adfa935194c4a93692ec578929a2, type: 3}
-    caption: SPRINT\nHold RB to run faster
+    caption: SPRINT\nHold RT / Shift to run faster
   - image: {fileID: 21300000, guid: 411d801670ef2054488630001fc065c4, type: 3}
-    caption: JUMP\nA to jump. Tap A again mid-air to double jump
+    caption: JUMP\nA / Space to jump. Tap again mid-air to double jump
   - image: {fileID: 21300000, guid: 7789d20aee2e1db4b9ed9db5763fd667, type: 3}
     caption: COLLECT\nRun over each bomb part to grab it. Get all 3
   - image: {fileID: 21300000, guid: 4cf189ffa442baa47beb7c3f35c21227, type: 3}
@@ -3284,7 +3284,7 @@ MonoBehaviour:
   - image: {fileID: 21300000, guid: 4487c066efac7a44ba05eb0d98e95024, type: 3}
     caption: 'ESCAPE\nRun through the egg portal. Be fast. Save time '
   - image: {fileID: 21300000, guid: 2f55ea755a1897d4381eaf9745c761a1, type: 3}
-    caption: HINTS\nLost? Press X for a hint beam - costs precious seconds
+    caption: HINTS\nLost? Press X / H for a hint beam - costs precious seconds
   - image: {fileID: 21300000, guid: e93ad6041ecfe6149968a46eb132c026, type: 3}
     caption: PASS THE CONTROLLER\nEach player takes a turn. Beat your friends' times
   - image: {fileID: 21300000, guid: b6df7633497602644a77d574e5464e11, type: 3}

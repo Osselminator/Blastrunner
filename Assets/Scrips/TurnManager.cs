@@ -372,7 +372,7 @@ public class TurnManager : MonoBehaviour
         results += "Time: " + _currentSetTimes[_currentPlayer].ToString("F2") + "s\n\n";
         results += "<size=110%><color=#FF3A1A>Pass controller to</color></size> " + ColoredPlayerName(nextPlayer) + "<size=110%><color=#FF3A1A>!</color></size>\n\n";
         results += ColoredPlayerName(nextPlayer) + " starts instantly!\n\n";
-        results += "GO!";
+        results += "Press A / Start / Enter to GO!";
 
         if (roundResultsText != null)
             roundResultsText.text = results;
@@ -420,7 +420,7 @@ public class TurnManager : MonoBehaviour
             results += ColoredPlayerName(nextInspector) + " inspects next set.\n";
         }
 
-        results += "\nGO!";
+        results += "\nPress A / Start / Enter to GO!";
 
         if (roundResultsText != null)
             roundResultsText.text = results;
@@ -437,16 +437,31 @@ public class TurnManager : MonoBehaviour
         {
             if (_blockResultsInput) { _blockResultsInput = false; return; }
 
-            bool pressed =
-                (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) ||
-                (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
-
-            if (pressed)
+            if (ContinuePressed())
                 ContinueAfterResults();
 
             return;
         }
+
+        // Game Over: after a short pause (so button mashing doesn't skip the
+        // results), Enter / Start / A goes back to the main menu.
+        if (_state == GameState.GameOver)
+        {
+            if (Time.unscaledTime - _gameOverShownAt < GAME_OVER_INPUT_DELAY) return;
+            PauseManager pm = GetComponent<PauseManager>();
+            if (pm == null) pm = FindAnyObjectByType<PauseManager>();
+            if (pm != null && !pm.IsPaused && ContinuePressed())   // A also confirms in the pause menu
+                pm.ExitToMenu();
+        }
     }
+
+    const float GAME_OVER_INPUT_DELAY = 1.5f;
+    float _gameOverShownAt;
+
+    static bool ContinuePressed() =>
+        (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) ||
+        (Gamepad.current != null && (Gamepad.current.startButton.wasPressedThisFrame ||
+                                     Gamepad.current.buttonSouth.wasPressedThisFrame));
 
     // -------------------------------------------------------------------------
     // Restart current set
@@ -549,6 +564,7 @@ public class TurnManager : MonoBehaviour
     void ShowGameOver(int winner)
     {
         _state = GameState.GameOver;
+        _gameOverShownAt = Time.unscaledTime;
 
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
         if (roundResultsPanel != null) roundResultsPanel.SetActive(false);
@@ -600,6 +616,7 @@ public class TurnManager : MonoBehaviour
         }
 
         results += "\n<size=160%><color=#FF3A1A>What a game!</color></size>";
+        results += "\n\nPress A / Start / Enter for the menu";
 
         if (gameOverText != null)
             gameOverText.text = results;
