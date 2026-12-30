@@ -16,7 +16,8 @@ public class TurnManager : MonoBehaviour
         Running,
         BetweenTurns,
         BetweenSets,
-        GameOver
+        GameOver,
+        LoadingNextSet   // Continue was pressed on set results; waiting for the reload
     }
 
     [Header("Players")]
@@ -146,7 +147,7 @@ public class TurnManager : MonoBehaviour
 
         // Swap to the inspection player's character and re-arm the glide,
         // so set 2+ starts with the correct mesh and isn't stuck in LevelStart.
-        StartCoroutine(SetupCharacterForSet());
+        SetupCharacterForSet();
 
         if (playerInfoText != null) playerInfoText.gameObject.SetActive(false);
         if (gameTimer != null) gameTimer.HideUI();
@@ -199,28 +200,12 @@ public class TurnManager : MonoBehaviour
         StartTurn();
     }
 
-    // Waits for the animator swap coroutine to finish, then turns off LevelStart
-    // so turn 2+ players (who teleport, not glide) go straight to Locomotion.
-    System.Collections.IEnumerator SkipLevelStartNextFrame(PlayerAnimatorController pac)
-    {
-        yield return null;
-        yield return null;
-        yield return null;
-        if (pac != null) pac.SkipLevelStart();
-    }
-
     // Swaps to the current player's character at set start, then re-arms the
-    // LevelStart glide on the freshly-assigned animator. Order matters: the
-    // mesh/animator swap resets animator params, so ResetLevelStart must run after.
-    System.Collections.IEnumerator SetupCharacterForSet()
+    // LevelStart glide. The swap is instant, so no frames need to pass between.
+    void SetupCharacterForSet()
     {
         if (characterSelector != null)
             characterSelector.SelectCharacter(_currentPlayer);
-
-        // Wait for CharacterSelector's SwapAnimator coroutine to assign the controller
-        yield return null;
-        yield return null;
-        yield return null;
 
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null)
@@ -252,7 +237,7 @@ public class TurnManager : MonoBehaviour
             if (p != null)
             {
                 PlayerAnimatorController pac = p.GetComponentInChildren<PlayerAnimatorController>();
-                if (pac != null) StartCoroutine(SkipLevelStartNextFrame(pac));
+                if (pac != null) pac.SkipLevelStart();
             }
         }
 
@@ -433,6 +418,9 @@ public class TurnManager : MonoBehaviour
     // -------------------------------------------------------------------------
     void Update()
     {
+        // Paused (or just un-paused this frame): ignore all buttons here.
+        if (PauseManager.GameplayInputBlocked) return;
+
         if (_state == GameState.BetweenTurns || _state == GameState.BetweenSets)
         {
             if (_blockResultsInput) { _blockResultsInput = false; return; }
@@ -544,6 +532,10 @@ public class TurnManager : MonoBehaviour
                 for (int s = 0; s <= totalSets; s++)
                     for (int p = 0; p <= totalPlayers; p++)
                         carrier.FlattenedTimes[s * stride + p] = _allTimes[s, p];
+
+                // Ignore further Continue presses while we wait (stops a double
+                // press from running this again and flashing Game Over).
+                _state = GameState.LoadingNextSet;
 
                 // Wait for the music fade to finish before reloading the scene.
                 StartCoroutine(ReloadAfterFade(1.5f));

@@ -70,7 +70,7 @@ public class HintSystem : MonoBehaviour
         bool hintPressed =
             (Gamepad.current != null && Gamepad.current.buttonWest.wasPressedThisFrame) ||
             (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame);
-        if (running && hintPressed)
+        if (running && hintPressed && !PauseManager.GameplayInputBlocked)
         {
             if (_activeBeam != null)
                 DeactivateBeam();

@@ -125,6 +125,19 @@ public class LevelGenerator : MonoBehaviour
     public float cubeGrassTriggerRadius = 1.5f;
     public float cubeGrassMaxTilt = 25f;
 
+    [Header("Ossel Grass (replaces the cube grass)")]
+    [Tooltip("On: grass clumps from Ossel's Odyssey, drawn by the OsselGrass component below. Off: the old cube grass")]
+    public bool useOsselGrass = true;
+    public OsselGrass osselGrass;
+    [Tooltip("Clumps per cluster = Min/Max Cubes Per Cluster times this")]
+    public float osselClumpsPerCluster = 0.5f;
+    public float osselClumpMinSize = 0.35f;
+    public float osselClumpMaxSize = 0.7f;
+    [Tooltip("Clumps on the highest towers get this much smaller (0 = same size everywhere)")]
+    [Range(0f, 1f)] public float osselHighShrink = 0.5f;
+    [Tooltip("Clumps placed per frame while the level builds (lower = smoother on slow devices)")]
+    public int osselClumpsPerFrame = 150;
+
 
     // Internal state
     private int minBlocks, maxBlocks, minRamps, maxRamps;
@@ -1102,8 +1115,16 @@ public class LevelGenerator : MonoBehaviour
     // -------------------------------------------------------------------------
     // Cube Grass — small decorative cubes on block edges/bases and top ledges
     // -------------------------------------------------------------------------
+    bool UseOsselGrass => useOsselGrass && osselGrass != null && osselGrass.IsReady;
+
     IEnumerator SpawnCubeGrassCoroutine()
     {
+        if (UseOsselGrass)
+        {
+            yield return SpawnOsselGrassCoroutine();
+            yield break;
+        }
+
         int clusterCount = Random.Range(minClusters, maxClusters + 1);
 
         for (int c = 0; c < clusterCount; c++)
@@ -1197,7 +1218,71 @@ public class LevelGenerator : MonoBehaviour
 
     public void TriggerGrassGrow()
     {
+        if (UseOsselGrass)
+        {
+            osselGrass.Grow();
+            return;
+        }
         StartCoroutine(GrowCubeGrass());
+    }
+
+    // -------------------------------------------------------------------------
+    // Ossel Grass — clusters of grass clumps (from Ossel's Odyssey), drawn with
+    // GPU instancing by OsselGrass. Same cluster placement as the cube grass.
+    // -------------------------------------------------------------------------
+    IEnumerator SpawnOsselGrassCoroutine()
+    {
+        osselGrass.Clear();
+        int clusterCount = Random.Range(minClusters, maxClusters + 1);
+        int placedThisFrame = 0;
+
+        for (int c = 0; c < clusterCount; c++)
+        {
+            // Find a cluster centre on any surface within the play area
+            Vector3 centre = Vector3.zero;
+            bool foundCentre = false;
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                float x = Random.Range(-areaWidth * 0.45f, areaWidth * 0.45f);
+                float z = Random.Range(-areaDepth * 0.45f, areaDepth * 0.45f);
+                if (!Physics.Raycast(new Vector3(x, 100f, z), Vector3.down, out RaycastHit centreHit, 200f,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                Vector3 candidate = new Vector3(x, centreHit.point.y, z);
+                if (IsTooCloseToReserved(candidate, 2f)) continue;
+                centre = candidate;
+                foundCentre = true;
+                break;
+            }
+            if (!foundCentre) continue;
+
+            int clumpCount = Mathf.Max(1, Mathf.RoundToInt(
+                Random.Range(minCubesPerCluster, maxCubesPerCluster + 1) * osselClumpsPerCluster));
+
+            for (int i = 0; i < clumpCount; i++)
+            {
+                Vector2 offset = Random.insideUnitCircle * clusterRadius;
+                Vector3 rayStart = new Vector3(centre.x + offset.x, 100f, centre.z + offset.y);
+                if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, 200f,
+                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+
+                // only on fairly flat tops (ramps are fine, walls are not)
+                if (hit.normal.y < 0.6f) continue;
+
+                // Higher surface = smaller clump
+                float heightT = Mathf.Clamp01((hit.point.y - floorY) / maxTowerHeight);
+                float size = Random.Range(osselClumpMinSize, osselClumpMaxSize) * (1f - heightT * osselHighShrink);
+
+                osselGrass.AddClump(hit.point, size);
+
+                if (++placedThisFrame >= Mathf.Max(1, osselClumpsPerFrame))
+                {
+                    placedThisFrame = 0;
+                    yield return null; // spread over frames — no freeze
+                }
+            }
+        }
+
+        osselGrass.FinishLevel(_colourManager);
     }
 
     public void TriggerStepStonesReveal()
@@ -1349,6 +1434,7 @@ public class LevelGenerator : MonoBehaviour
         _spawnedBlocks.Clear();
         _spawnedStepStones.Clear();
         _spawnedCubeGrass.Clear();
+        if (osselGrass != null) osselGrass.Clear();
         _blockTargetPositions.Clear();
         _groundBlockTops.Clear();
         _usedBlockTops.Clear();

@@ -843,6 +843,7 @@ GameObject:
   m_Component:
   - component: {fileID: 372461004}
   - component: {fileID: 372461003}
+  - component: {fileID: 372461005}
   m_Layer: 0
   m_Name: "\U0001F6D2 LevelGenerator"
   m_TagString: Untagged
@@ -934,6 +935,13 @@ MonoBehaviour:
   cubeGrassRevealDelay: 0.01
   cubeGrassTriggerRadius: 1
   cubeGrassMaxTilt: 30
+  useOsselGrass: 1
+  osselGrass: {fileID: 372461005}
+  osselClumpsPerCluster: 0.5
+  osselClumpMinSize: 0.35
+  osselClumpMaxSize: 0.7
+  osselHighShrink: 0.5
+  osselClumpsPerFrame: 150
 --- !u!4 &372461004
 Transform:
   m_ObjectHideFlags: 0
@@ -949,6 +957,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &372461005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372461002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66e12d94fb9199544a4e0db7f743f655, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OsselGrass
+  clumpMeshes:
+  - {fileID: 4300000, guid: 58015a5fe9cff24449b6cc3bc74ca473, type: 2}
+  - {fileID: 4300000, guid: 65a2cd9ad183d824ab3ef0efd324c0b4, type: 2}
+  - {fileID: 4300000, guid: dd92a7a91b68c7b438df1f0e2f69670d, type: 2}
+  grassMaterial: {fileID: 2100000, guid: 321f3c94e870f40409703620d6412024, type: 2}
+  clumpWeights:
+  - 0.35
+  - 0.4
+  - 0.25
+  matchColourScheme: 1
+  rootDarkness: 0.8
+  growDuration: 1.5
+  addBenderToPlayer: 1
+  playerFootOffset: {x: 0, y: -1, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0

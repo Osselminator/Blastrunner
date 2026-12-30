@@ -39,9 +39,34 @@ public class PauseManager : MonoBehaviour
     float _inputCooldown;
     const float INPUT_DELAY = 0.18f;
 
+    // Other scripts (TurnManager, GameTimer, HintSystem) ask this before reading
+    // buttons. It is also true on the frame the game un-pauses, so the button
+    // that closed the pause menu (A, Enter, Esc...) doesn't ALSO do something
+    // in the game in that same frame.
+    static bool s_paused;
+    static int  s_resumedFrame = -1;
+    public static bool GameplayInputBlocked => s_paused || Time.frameCount == s_resumedFrame;
+
     void Start()
     {
         if (pausePanel != null) pausePanel.SetActive(false);
+        s_paused = false;
+    }
+
+    void OnDestroy()
+    {
+        s_paused = false;
+    }
+
+    // Pause automatically when the game window loses focus (Alt+Tab, clicking
+    // another browser tab or window), but only while someone is playing.
+    void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus || _isPaused || _isExiting) return;
+        TurnManager tm = FindAnyObjectByType<TurnManager>();
+        if (tm == null) return;
+        if (tm.State == TurnManager.GameState.Inspection || tm.State == TurnManager.GameState.Running)
+            Pause();
     }
 
     void OnEnable()
@@ -152,6 +177,7 @@ public class PauseManager : MonoBehaviour
     public void Pause()
     {
         _isPaused = true;
+        s_paused  = true;
         _cursor   = 0;
         Time.timeScale = 0f;
 
@@ -175,6 +201,8 @@ public class PauseManager : MonoBehaviour
     public void Resume()
     {
         _isPaused = false;
+        s_paused  = false;
+        s_resumedFrame = Time.frameCount;
         Time.timeScale = 1f;
 
         if (pausePanel != null) pausePanel.SetActive(false);
@@ -184,7 +212,11 @@ public class PauseManager : MonoBehaviour
         {
             if (tm.IsGameOver && tm.gameOverPanel != null)
                 tm.gameOverPanel.SetActive(true);
-            if (tm.roundResultsPanel != null && tm.IsShowingRoundResults)
+            // Bring the results back for set results AND for the
+            // "Pass controller to ..." screen between turns.
+            bool showingResults = tm.State == TurnManager.GameState.BetweenSets ||
+                                  tm.State == TurnManager.GameState.BetweenTurns;
+            if (tm.roundResultsPanel != null && showingResults)
                 tm.roundResultsPanel.SetActive(true);
         }
         Cursor.lockState = CursorLockMode.Locked;
@@ -217,6 +249,12 @@ public class PauseManager : MonoBehaviour
 
         // The player is no longer kept alive between scenes, so loading the
         // menu cleans it up. (Destroying it here also destroyed the fade screen.)
+
+        // Cancel a pending set reload (TurnManager.ReloadAfterFade). Otherwise,
+        // when exiting during the 1.5 s before a new set, it can reload Level_01
+        // before our fade finishes and the menu never loads.
+        TurnManager tm = FindAnyObjectByType<TurnManager>();
+        if (tm != null) tm.StopAllCoroutines();
 
         StartCoroutine(ExitSequence());
     }

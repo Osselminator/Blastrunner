@@ -1,10 +1,12 @@
-using System.Collections;
 using UnityEngine;
 
 /// <summary>
 /// Activates the correct character mesh based on current player's selection.
 /// Attach to the Player object inside the character prefab.
 /// Called by TurnManager at the start of each turn.
+///
+/// The swap happens immediately (same frame), so callers can set animator
+/// parameters right after SelectCharacter() returns. No frame waits needed.
 /// </summary>
 public class CharacterSelector : MonoBehaviour
 {
@@ -46,33 +48,32 @@ public class CharacterSelector : MonoBehaviour
         }
 
         if (selectedEntry != null)
-            StartCoroutine(SwapAnimator(selectedEntry));
+            SwapAnimator(selectedEntry);
         else
             Debug.LogWarning("CharacterSelector: No matching entry found for " + selected);
     }
 
-    IEnumerator SwapAnimator(CharacterEntry entry)
+    void SwapAnimator(CharacterEntry entry)
     {
-        // Wait one frame for the mesh to fully activate
-        yield return null;
+        if (entry.meshRoot == null) return;
 
         Animator anim = entry.meshRoot.GetComponent<Animator>();
         if (anim == null)
             anim = entry.meshRoot.GetComponentInChildren<Animator>();
+        if (anim == null) return;
 
-        if (anim != null)
-        {
-            if (entry.animatorController != null)
-                anim.runtimeAnimatorController = entry.animatorController;
+        if (entry.animatorController != null && anim.runtimeAnimatorController != entry.animatorController)
+            anim.runtimeAnimatorController = entry.animatorController;
 
-            if (playerAnimatorController != null)
-                playerAnimatorController.characterAnimator = anim;
-            else
-                Debug.LogWarning("CharacterSelector: playerAnimatorController is null!");
-        }
+        // Start the animator fresh: back to its default state (root_LevelStart)
+        // with default parameters, and pose the mesh right now so there is
+        // no T-pose or leftover pose for a frame.
+        anim.Rebind();
+        anim.Update(0f);
 
-        // Keep the original two-frame timing — TurnManager's
-        // SetupCharacterForSet relies on this swap settling window.
-        yield return null;
+        if (playerAnimatorController != null)
+            playerAnimatorController.SetAnimator(anim);
+        else
+            Debug.LogWarning("CharacterSelector: playerAnimatorController is null!");
     }
 }

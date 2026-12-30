@@ -68,12 +68,15 @@ public class GameTimer : MonoBehaviour
 
     void Update()
     {
+        // While paused, buttons must not skip the drop or start the run.
+        bool inputAllowed = !PauseManager.GameplayInputBlocked;
+
         // Pre-inspection: while blocks are still dropping, allow Y to fast-forward the drop
         if (!_isInspecting && !_isRunning)
         {
-            bool dropSkipPressed =
+            bool dropSkipPressed = inputAllowed && (
                 (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) ||
-                (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame);
+                (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame));
 
             if (dropSkipPressed)
             {
@@ -101,9 +104,9 @@ public class GameTimer : MonoBehaviour
             if (_inspectionTimer <= 0f)
                 StartRun();
 
-            bool skipPressed =
+            bool skipPressed = inputAllowed && (
                 (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) ||
-                (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame);
+                (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame));
 
             if (skipPressed)
                 StartRun();

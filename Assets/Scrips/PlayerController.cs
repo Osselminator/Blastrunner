@@ -68,6 +68,8 @@ public class PlayerController : MonoBehaviour
     // Input values
     private Vector2 _moveInput;
     private Vector2 _lookInput;
+    private bool _lookFromMouse;        // true when the last Look input came from the mouse
+    private float _lookScale = 1f;      // "Look Sensitivity" from the menu (1 = 100%)
     private bool _jumpPressed;
 
     void Awake()
@@ -110,11 +112,7 @@ public class PlayerController : MonoBehaviour
         _isGliding = true;
         _movementFrozen = false;
         _velocity = Vector3.zero;
-
-        // Force LevelStart animation on whatever animator is currently active
-        Animator anim = GetComponentInChildren<Animator>(false);
-        if (anim != null)
-            anim.Play("root_LevelStart", 0, 0f);
+        // The LevelStart animation is handled by PlayerAnimatorController.ResetLevelStart()
     }
 
     public void EndGlide()
@@ -142,6 +140,11 @@ public class PlayerController : MonoBehaviour
         _lookInput = value.Get<Vector2>();
     }
 
+    void OnEnable()
+    {
+        _lookScale = Mathf.Clamp(PlayerPrefs.GetInt(StartScreen.PREF_LOOK, 100), 25, 300) / 100f;
+    }
+
     public void OnJump(InputValue value)
     {
         if (value.isPressed)
@@ -158,11 +161,15 @@ public class PlayerController : MonoBehaviour
     // -------------------------------------------------------------------------
     void HandleRotation()
     {
+        // Mouse or stick? Ask the gamepad directly: if the right stick is pushed,
+        // it's the stick; otherwise the look input came from the mouse.
+        _lookFromMouse = !(Gamepad.current != null && Gamepad.current.rightStick.ReadValue().sqrMagnitude > 0.01f);
+
         // Horizontal — rotates the character
         if (Mathf.Abs(_lookInput.x) > 0.1f)
         {
-            bool isMouse = Mathf.Abs(_lookInput.x) > 1f;
-            float sensitivity = isMouse ? mouseSensitivity : rotationSpeed * 100f * Time.deltaTime;
+            bool isMouse = _lookFromMouse;
+            float sensitivity = (isMouse ? mouseSensitivity : rotationSpeed * 100f * Time.deltaTime) * _lookScale;
             float rotationAmount = _lookInput.x * sensitivity;
             transform.Rotate(Vector3.up, rotationAmount);
         }
@@ -170,8 +177,8 @@ public class PlayerController : MonoBehaviour
         // Vertical — tilts camera up/down with auto recentre
         if (Mathf.Abs(_lookInput.y) > 0.1f)
         {
-            bool isMouse = Mathf.Abs(_lookInput.y) > 1f;
-            float sensitivity = isMouse ? mouseSensitivity : verticalLookSpeed * 100f * Time.deltaTime;
+            bool isMouse = _lookFromMouse;
+            float sensitivity = (isMouse ? mouseSensitivity : verticalLookSpeed * 100f * Time.deltaTime) * _lookScale;
 
             _verticalLookAngle -= _lookInput.y * sensitivity;
             _verticalLookAngle = Mathf.Clamp(_verticalLookAngle, -verticalLookLimit, verticalLookLimit);

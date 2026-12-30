@@ -25,6 +25,7 @@ public class StartScreen : MonoBehaviour
     public const string PREF_SFX     = "SFXVolume";
     public const string PREF_CHAR    = "PlayerChar";
     public const string PREF_HINTS   = "HintsPerTurn";
+    public const string PREF_LOOK    = "LookSensitivity";   // percent, 100 = normal
 
     // ── Inspector ─────────────────────────────────────────────────────────────
     [Header("Scene")]
@@ -93,12 +94,16 @@ public class StartScreen : MonoBehaviour
     private int _inspectionTime;
     private int _musicVolume;
     private int _sfxVolume;
+    private int _lookSensitivity;
     private int _setsIndex;
     private int _hintsIndex;
     private int _worldRow;
     static readonly string[] ARENA_LABELS   = { "Cozy 30²", "City 60²", "Epic 90²", "Insane 120²" };
     static readonly string[] DENSITY_LABELS = { "Few", "Normal", "Many" };
     static readonly string[] STYLE_LABELS   = { "Chaotic", "Structured" };
+    // World Style is hidden until the level generator really uses it
+    // (set to true to show the row again).
+    const bool SHOW_WORLD_STYLE = false;
     static readonly string[] TOWER_LABELS   = { "Flat", "Mixed", "Towers" };
     static readonly int[]    SETS_VALUES    = { 2, 4, 6 };
     static readonly string[] SETS_LABELS    = { "2", "4", "6" };
@@ -110,6 +115,7 @@ public class StartScreen : MonoBehaviour
 
     // Character selection
     private int _totalPlayers;
+    private int _confirmedPlayers;   // player count of the last FINISHED character selection
     private int _charPickingPlayer;
     private int[] _playerCharIndex;
     private int _charCursor;
@@ -141,6 +147,8 @@ public class StartScreen : MonoBehaviour
         _hintsIndex        = System.Array.IndexOf(HINTS_VALUES, PlayerPrefs.GetInt(PREF_HINTS, 0));
         if (_hintsIndex < 0) _hintsIndex = 0;
         _totalPlayers      = Mathf.Clamp(PlayerPrefs.GetInt(PREF_PLAYERS, 2), 1, 4);
+        _confirmedPlayers  = _totalPlayers;
+        _lookSensitivity   = Mathf.Clamp(PlayerPrefs.GetInt(PREF_LOOK, 100), 25, 300);
 
         _playerCharIndex = new int[5];
         for (int i = 1; i <= 4; i++) _playerCharIndex[i] = -1;
@@ -370,12 +378,15 @@ public class StartScreen : MonoBehaviour
             sb.Append(i == _arenaIndex ? Active("[" + ARENA_LABELS[i] + "]") + "  " : Dim(ARENA_LABELS[i]) + "  ");
         sb.AppendLine();
 
-        string sr = (_worldRow == 1) ? "► " : "  ";
-        string srLabel = _worldRow == 1 ? Active(sr + "World Style:     ") : Label(sr + "World Style:     ");
-        sb.Append(srLabel);
-        for (int i = 0; i < STYLE_LABELS.Length; i++)
-            sb.Append(i == _styleIndex ? Active("[" + STYLE_LABELS[i] + "]") + "  " : Dim(STYLE_LABELS[i]) + "  ");
-        sb.AppendLine();
+        if (SHOW_WORLD_STYLE)
+        {
+            string sr = (_worldRow == 1) ? "► " : "  ";
+            string srLabel = _worldRow == 1 ? Active(sr + "World Style:     ") : Label(sr + "World Style:     ");
+            sb.Append(srLabel);
+            for (int i = 0; i < STYLE_LABELS.Length; i++)
+                sb.Append(i == _styleIndex ? Active("[" + STYLE_LABELS[i] + "]") + "  " : Dim(STYLE_LABELS[i]) + "  ");
+            sb.AppendLine();
+        }
 
         string dr = (_worldRow == 2) ? "► " : "  ";
         string drVal = _worldRow == 2 ? Active("[" + _densityIndex + "%]") : Label("[" + _densityIndex + "%]");
@@ -413,13 +424,17 @@ public class StartScreen : MonoBehaviour
         string sfxVal = _worldRow == 8 ? Active("[" + _sfxVolume + "%]") : Label("[" + _sfxVolume + "%]");
         sb.AppendLine((_worldRow == 8 ? Active(sfxr + "SFX Volume:      ") : Label(sfxr + "SFX Volume:      ")) + sfxVal);
 
+        string lr = (_worldRow == 9) ? "► " : "  ";
+        string lrVal = _worldRow == 9 ? Active("[" + _lookSensitivity + "%]") : Label("[" + _lookSensitivity + "%]");
+        sb.AppendLine((_worldRow == 9 ? Active(lr + "Look Sensitivity:") : Label(lr + "Look Sensitivity:")) + lrVal);
+
         worldMenuText.text = sb.ToString();
     }
 
     void HandleWorldInput()
     {
-        if (Nav(up: true))  { _worldRow = (_worldRow - 1 + 9) % 9; DrawWorld(); }
-        if (Nav(up: false)) { _worldRow = (_worldRow + 1) % 9; DrawWorld(); }
+        if (Nav(up: true))  { _worldRow = (_worldRow - 1 + 10) % 10; if (!SHOW_WORLD_STYLE && _worldRow == 1) _worldRow = 0; DrawWorld(); }
+        if (Nav(up: false)) { _worldRow = (_worldRow + 1) % 10; if (!SHOW_WORLD_STYLE && _worldRow == 1) _worldRow = 2; DrawWorld(); }
 
         if (NavH(right: true))
         {
@@ -431,7 +446,8 @@ public class StartScreen : MonoBehaviour
             else if (_worldRow == 5) _setsIndex        = (_setsIndex       + 1) % SETS_LABELS.Length;
             else if (_worldRow == 6) _hintsIndex       = (_hintsIndex      + 1) % HINTS_LABELS.Length;
             else if (_worldRow == 7) { _musicVolume    = Mathf.Min(_musicVolume      + 5, 100); ApplyVolumes(); }
-            else                     { _sfxVolume      = Mathf.Min(_sfxVolume        + 5, 100); ApplyVolumes(); }
+            else if (_worldRow == 8) { _sfxVolume      = Mathf.Min(_sfxVolume        + 5, 100); ApplyVolumes(); }
+            else                       _lookSensitivity = Mathf.Min(_lookSensitivity + 25, 300);
             DrawWorld();
         }
         if (NavH(right: false))
@@ -444,7 +460,8 @@ public class StartScreen : MonoBehaviour
             else if (_worldRow == 5) _setsIndex        = (_setsIndex       - 1 + SETS_LABELS.Length)  % SETS_LABELS.Length;
             else if (_worldRow == 6) _hintsIndex       = (_hintsIndex      - 1 + HINTS_LABELS.Length) % HINTS_LABELS.Length;
             else if (_worldRow == 7) { _musicVolume    = Mathf.Max(_musicVolume      - 5, 0); ApplyVolumes(); }
-            else                     { _sfxVolume      = Mathf.Max(_sfxVolume        - 5, 0); ApplyVolumes(); }
+            else if (_worldRow == 8) { _sfxVolume      = Mathf.Max(_sfxVolume        - 5, 0); ApplyVolumes(); }
+            else                       _lookSensitivity = Mathf.Max(_lookSensitivity - 25, 25);
             DrawWorld();
         }
 
@@ -460,6 +477,7 @@ public class StartScreen : MonoBehaviour
             PlayerPrefs.SetInt(PREF_HINTS,   HINTS_VALUES[_hintsIndex]);
             PlayerPrefs.SetInt(PREF_MUSIC,   _musicVolume);
             PlayerPrefs.SetInt(PREF_SFX,     _sfxVolume);
+            PlayerPrefs.SetInt(PREF_LOOK,    _lookSensitivity);
             PlayerPrefs.Save();
             ShowMain();
         }
@@ -474,7 +492,7 @@ public class StartScreen : MonoBehaviour
         _charPickingPlayer = 1;
         _charCursor = 0;
 
-        _playerCountCursor = Mathf.Clamp(PlayerPrefs.GetInt(PREF_PLAYERS, 2), 1, 4);
+        _playerCountCursor = Mathf.Clamp(_totalPlayers, 1, 4);
         _state = MenuState.PlayerCount;
         mainMenuPanel?.SetActive(false);
         worldPanel?.SetActive(false);
@@ -502,19 +520,20 @@ public class StartScreen : MonoBehaviour
 
     void HandlePlayerCountInput()
     {
-        if (NavH(right: true))  { _playerCountCursor = Mathf.Min(_playerCountCursor + 1, 4); _totalPlayers = _playerCountCursor; DrawPlayerCount(); }
-        if (NavH(right: false)) { _playerCountCursor = Mathf.Max(_playerCountCursor - 1, 1); _totalPlayers = _playerCountCursor; DrawPlayerCount(); }
+        // Scrolling only moves the cursor. The player count is used once you
+        // press Confirm, and only kept once every player has picked a character.
+        if (NavH(right: true))  { _playerCountCursor = Mathf.Min(_playerCountCursor + 1, 4); DrawPlayerCount(); }
+        if (NavH(right: false)) { _playerCountCursor = Mathf.Max(_playerCountCursor - 1, 1); DrawPlayerCount(); }
 
         if (Confirm())
         {
             menuAudio?.PlayConfirm();
-            PlayerPrefs.SetInt(PREF_PLAYERS, _playerCountCursor);
-            PlayerPrefs.Save();
             _totalPlayers = _playerCountCursor;
             ShowCharSelect();
         }
 
-        if (Back()) { menuAudio?.PlayBack(); ShowMain(); }
+        // Back out: go back to the players (and characters) you had before.
+        if (Back()) { menuAudio?.PlayBack(); _totalPlayers = _confirmedPlayers; ShowMain(); }
     }
 
     // ── Select Character ──────────────────────────────────────────────────────
@@ -624,6 +643,9 @@ public class StartScreen : MonoBehaviour
             if (_charPickingPlayer >= _totalPlayers)
             {
                 SaveCharacterSelections();
+                _confirmedPlayers = _totalPlayers;
+                PlayerPrefs.SetInt(PREF_PLAYERS, _totalPlayers);
+                PlayerPrefs.Save();
                 _allPicked = true;
                 DrawCharSelect();
             }

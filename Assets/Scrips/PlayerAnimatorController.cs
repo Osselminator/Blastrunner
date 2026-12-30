@@ -30,15 +30,19 @@ public class PlayerAnimatorController : MonoBehaviour
     private CharacterController _characterController;
     private Transform _playerTransform;
 
-    // Animator parameter IDs
-    private int _speedHash;
-    private int _strafeSpeedHash;
-    private int _isJumpingHash;
-    private int _doubleJumpHash;
-    private int _isGlidingHash;
-    private int _landTriggerHash;
-    private int _isOnEdgeHash;
-    private int _isLevelStartHash;
+    // Animator parameter IDs (static so they are ready even if another
+    // script's Awake calls into us before our own Awake has run)
+    private static readonly int _speedHash        = Animator.StringToHash("Speed");
+    private static readonly int _strafeSpeedHash  = Animator.StringToHash("StrafeSpeed");
+    private static readonly int _isJumpingHash    = Animator.StringToHash("IsJumping");
+    private static readonly int _doubleJumpHash   = Animator.StringToHash("SomersaultJump");
+    private static readonly int _isGlidingHash    = Animator.StringToHash("IsGliding");
+    private static readonly int _landTriggerHash  = Animator.StringToHash("Land");
+    private static readonly int _isOnEdgeHash     = Animator.StringToHash("IsOnEdge");
+    private static readonly int _isLevelStartHash = Animator.StringToHash("IsLevelStart");
+
+    // Name of the LevelStart state in all four PlayerAnimator_* controllers
+    private const string LevelStartState = "root_LevelStart";
 
     // Internal state
     private bool _wasGrounded = true;
@@ -54,6 +58,7 @@ public class PlayerAnimatorController : MonoBehaviour
     private Quaternion _meshBaseRotation;
     private bool _levelStartDone = false;
     private bool _hasStartedMusic = false;
+    private bool _awake = false;
 
     // Only true when animator exists, has a controller, and is on an active object
     bool AnimatorReady => characterAnimator != null 
@@ -73,15 +78,7 @@ public class PlayerAnimatorController : MonoBehaviour
             : Quaternion.identity;
 
         _doubleJumpThreshold = Random.Range(3, 5);
-
-        _speedHash        = Animator.StringToHash("Speed");
-        _strafeSpeedHash  = Animator.StringToHash("StrafeSpeed");
-        _isJumpingHash    = Animator.StringToHash("IsJumping");
-        _doubleJumpHash   = Animator.StringToHash("SomersaultJump");
-        _isGlidingHash    = Animator.StringToHash("IsGliding");
-        _landTriggerHash  = Animator.StringToHash("Land");
-        _isOnEdgeHash     = Animator.StringToHash("IsOnEdge");
-        _isLevelStartHash = Animator.StringToHash("IsLevelStart");
+        _awake = true;
 
         if (AnimatorReady)
             characterAnimator.SetBool(_isLevelStartHash, true);
@@ -233,6 +230,26 @@ public class PlayerAnimatorController : MonoBehaviour
         _wasGrounded = isGrounded;
     }
 
+    // -------------------------------------------------------------------------
+    // LevelStart: this script is the ONLY place that writes IsLevelStart or
+    // plays the root_LevelStart state. Other scripts call ResetLevelStart()
+    // or SkipLevelStart() instead.
+    // -------------------------------------------------------------------------
+
+    /// <summary>
+    /// Called by CharacterSelector when the character is swapped.
+    /// Puts the old mesh's glide lean back and switches to the new animator.
+    /// </summary>
+    public void SetAnimator(Animator anim)
+    {
+        // Only after our own Awake has stored the base rotation
+        if (_awake && characterAnimator != null && characterAnimator != anim)
+            characterAnimator.transform.localRotation = _meshBaseRotation;
+
+        characterAnimator = anim;
+        _currentLeanAngle = 0f;
+    }
+
     /// <summary>
     /// Called by TurnManager at the start of each turn to re-arm the LevelStart animation.
     /// Resets the done-flag so the next glide correctly exits LevelStart.
@@ -248,6 +265,9 @@ public class PlayerAnimatorController : MonoBehaviour
         if (AnimatorReady)
         {
             characterAnimator.SetBool(_isLevelStartHash, true);
+            // Restart the LevelStart clip from frame 0 (moved here from
+            // PlayerController.StartGlide so only this script touches it)
+            characterAnimator.Play(LevelStartState, 0, 0f);
             characterAnimator.SetBool(_isJumpingHash, false);
             characterAnimator.SetBool(_isGlidingHash, false);
             // Zero the blend tree so run/strafe clips don't bleed through LevelStart
