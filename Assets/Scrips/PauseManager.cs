@@ -130,7 +130,7 @@ public class PauseManager : MonoBehaviour
         if (index != 1) return true; // Resume and Exit always available
 
         TurnManager tm = FindAnyObjectByType<TurnManager>();
-        if (tm != null && tm.TurnInSet > 1) return false;
+        if (tm != null && !tm.CanRegenerate) return false;
 
         GameObject player = GameObject.FindWithTag("Player");
         if (player != null)
@@ -227,8 +227,8 @@ public class PauseManager : MonoBehaviour
     {
         TurnManager tm = FindAnyObjectByType<TurnManager>();
 
-        // Only the inspection player (turn 1) can regenerate
-        if (tm != null && tm.TurnInSet > 1) return;
+        // Only the inspection player (turn 1) can regenerate, until their run ends
+        if (tm != null && !tm.CanRegenerate) return;
 
         // Don't allow regenerating while player is gliding in
         GameObject player = GameObject.FindWithTag("Player");

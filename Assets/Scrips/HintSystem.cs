@@ -78,9 +78,10 @@ public class HintSystem : MonoBehaviour
                 TryActivateBeam();
         }
 
-        // Auto-cancel if the targeted part got collected (or destroyed)
-        if (_activeBeam != null && _targetedPart != null
-            && (_targetedPart.IsCollected || !_targetedPart.gameObject.activeInHierarchy))
+        // Auto-cancel if the run ended (or the level was regenerated), or if the
+        // targeted part got collected or destroyed
+        if (_activeBeam != null && (!running || _targetedPart == null
+            || _targetedPart.IsCollected || !_targetedPart.gameObject.activeInHierarchy))
         {
             DeactivateBeam();
             return;

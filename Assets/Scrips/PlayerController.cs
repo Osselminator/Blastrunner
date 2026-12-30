@@ -83,6 +83,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Paused: the mouse must not turn the character behind the menu.
+        if (PauseManager.GameplayInputBlocked) return;
+
         bool keyboardSprint = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
         bool gamepadSprint = Gamepad.current != null && Gamepad.current.rightTrigger.isPressed;
         _isSprinting = keyboardSprint || gamepadSprint;
@@ -112,6 +115,7 @@ public class PlayerController : MonoBehaviour
         _isGliding = true;
         _movementFrozen = false;
         _velocity = Vector3.zero;
+        _jumpPressed = false;
         // The LevelStart animation is handled by PlayerAnimatorController.ResetLevelStart()
     }
 
@@ -128,6 +132,7 @@ public class PlayerController : MonoBehaviour
     public void FreezeMovement(bool freeze)
     {
         _movementFrozen = freeze;
+        _jumpPressed = false;   // forget jumps pressed before the freeze / hand-over
     }
 
     public void OnMove(InputValue value)
@@ -147,7 +152,9 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputValue value)
     {
-        if (value.isPressed)
+        // A also confirms menus and "Press A to GO!". Don't remember it as a jump
+        // while paused or while the player is frozen on the results screen.
+        if (value.isPressed && !_movementFrozen && !PauseManager.GameplayInputBlocked)
             _jumpPressed = true;
     }
 

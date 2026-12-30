@@ -20,6 +20,7 @@ public class StartScreen : MonoBehaviour
     public const string PREF_STYLE   = "WorldStyle";
     public const string PREF_TOWERS  = "TowerChance";
     public const string PREF_SETS    = "TotalSets";
+    public const int    DEFAULT_SETS = 4;   // used by the menu and the game when nothing is saved yet
     public const string PREF_INSPECT = "InspectionTime";
     public const string PREF_MUSIC   = "MusicVolume";
     public const string PREF_SFX     = "SFXVolume";
@@ -122,6 +123,9 @@ public class StartScreen : MonoBehaviour
     private bool _allPicked;
     private static readonly string[] CHAR_NAMES = { "Frank", "Ginny", "Barley", "Ino" };
 
+    // First visit (nothing picked yet): player 1 = Frank, 2 = Ginny, 3 = Barley, 4 = Ino.
+    public static string DefaultCharacter(int player) => CHAR_NAMES[Mathf.Clamp(player - 1, 0, CHAR_NAMES.Length - 1)];
+
     // Input debounce
     private float _inputCooldown;
     private const float INPUT_DELAY = 0.18f;
@@ -142,7 +146,7 @@ public class StartScreen : MonoBehaviour
         _inspectionTime    = PlayerPrefs.GetInt(PREF_INSPECT, 30);
         _musicVolume       = PlayerPrefs.GetInt(PREF_MUSIC,   80);
         _sfxVolume         = PlayerPrefs.GetInt(PREF_SFX,     80);
-        _setsIndex         = System.Array.IndexOf(SETS_VALUES, PlayerPrefs.GetInt(PREF_SETS, 4));
+        _setsIndex         = System.Array.IndexOf(SETS_VALUES, PlayerPrefs.GetInt(PREF_SETS, DEFAULT_SETS));
         if (_setsIndex < 0) _setsIndex = 1;
         _hintsIndex        = System.Array.IndexOf(HINTS_VALUES, PlayerPrefs.GetInt(PREF_HINTS, 0));
         if (_hintsIndex < 0) _hintsIndex = 0;

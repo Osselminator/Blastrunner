@@ -31,16 +31,13 @@ public class BombPart : MonoBehaviour
             if (ps != null)
                 ps.gameObject.SetActive(false);
         }
-
-        StartCoroutine(SaveSpawnPositionAfterLanding());
     }
 
-    System.Collections.IEnumerator SaveSpawnPositionAfterLanding()
+    // Called by LevelGenerator when the part is created: this is where it will land,
+    // and where it returns to if the player falls while carrying it.
+    public void SetHome(Vector3 landingPosition)
     {
-        // Wait for drop animation to complete
-        yield return new WaitForSeconds(3f);
-
-        _spawnPosition = transform.position;
+        _spawnPosition = landingPosition;
         _spawnRotation = transform.rotation;
     }
 

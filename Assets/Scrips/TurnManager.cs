@@ -57,9 +57,12 @@ public class TurnManager : MonoBehaviour
     {
         if (characterSelector == null)
             characterSelector = FindAnyObjectByType<CharacterSelector>();
+        // Not linked in the scene, so parts picked up before a Regenerate were still counted.
+        if (bombAssembler == null)
+            bombAssembler = FindAnyObjectByType<BombAssembler>();
 
         totalPlayers = Mathf.Clamp(PlayerPrefs.GetInt(StartScreen.PREF_PLAYERS, totalPlayers), 1, 4);
-        totalSets    = Mathf.Max(1, PlayerPrefs.GetInt(StartScreen.PREF_SETS, totalSets));
+        totalSets    = Mathf.Max(1, PlayerPrefs.GetInt(StartScreen.PREF_SETS, StartScreen.DEFAULT_SETS));
 
         for (int i = 0; i < totalPlayers; i++)
         {
@@ -456,6 +459,12 @@ public class TurnManager : MonoBehaviour
     // -------------------------------------------------------------------------
     public void RestartSet()
     {
+        if (!CanRegenerate) return;
+
+        // New level is dropping: nothing to continue or finish until it's ready.
+        _state = GameState.WaitingToStart;
+        _turnFinished = false;
+
         for (int i = 1; i <= totalPlayers; i++)
             _currentSetTimes[i] = 0f;
 
@@ -646,6 +655,10 @@ public class TurnManager : MonoBehaviour
     public int CurrentSet => _currentSet;
     public int TurnInSet => _turnInSet;
     public GameState State => _state;
+
+    // Only player 1 may ask for a new level, and only until their run has ended.
+    public bool CanRegenerate => _turnInSet == 1 &&
+        (_state == GameState.WaitingToStart || _state == GameState.Inspection || _state == GameState.Running);
     public bool IsGameOver => _state == GameState.GameOver;
     public bool IsShowingRoundResults => _state == GameState.BetweenSets;
 }

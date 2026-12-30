@@ -31,7 +31,7 @@ public class CharacterSelector : MonoBehaviour
 
     public void SelectCharacter(int playerIndex)
     {
-        string selected = PlayerPrefs.GetString(StartScreen.PREF_CHAR + playerIndex.ToString(), "Frank");
+        string selected = PlayerPrefs.GetString(StartScreen.PREF_CHAR + playerIndex.ToString(), StartScreen.DefaultCharacter(playerIndex));
 
         CharacterEntry selectedEntry = null;
         foreach (CharacterEntry entry in characters)

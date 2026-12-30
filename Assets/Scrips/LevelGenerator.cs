@@ -845,6 +845,7 @@ public class LevelGenerator : MonoBehaviour
             _spawnedCollectibles.Add(c);
             _spawnedObjects.Add(c);
             _collectibleSpawnPositions.Add(targetPos); // Save for player 2!
+            SetPartHome(c, targetPos);
             StartCoroutine(DropBlock(c, targetPos));
         }
     }
@@ -1417,8 +1418,15 @@ public class LevelGenerator : MonoBehaviour
             GameObject c = Instantiate(collectiblePrefabs[i], spawnPos, Quaternion.identity, transform);
             _spawnedCollectibles.Add(c);
             _spawnedObjects.Add(c);
+            SetPartHome(c, targetPos);
             StartCoroutine(DropBlock(c, targetPos));
         }
+    }
+
+    static void SetPartHome(GameObject c, Vector3 home)
+    {
+        BombPart part = c.GetComponentInChildren<BombPart>();
+        if (part != null) part.SetHome(home);
     }
 
     public void ClearLevel()
