@@ -154,6 +154,11 @@ public class LevelGenerator : MonoBehaviour
     private List<Rect> _placedFootprints = new List<Rect>();
     private List<Vector3> _collectibleSpawnPositions = new List<Vector3>();
     private int _currentSeed;
+    // Own dice instead of Unity's shared Random: same seed = same level (see SeededRandom)
+    private SeededRandom _rng = new SeededRandom(0);
+    private SeededRandom _exitRng = new SeededRandom(0, 1);
+    private SeededRandom _grassRng = new SeededRandom(0, 2);
+    public int CurrentSeed => _currentSeed;
     private ColourManager _colourManager;
     private float _floorBaseY = 1f;
     private GameObject _floorInstance;
@@ -167,7 +172,7 @@ public class LevelGenerator : MonoBehaviour
     // Public entry points
     // -------------------------------------------------------------------------
     // Read PlayerPrefs world settings and apply to generation params.
-    // Called after Random.InitState() so arena dimensions are part of the seed.
+    // Called after the seed is set so arena dimensions are part of the seed.
     // -------------------------------------------------------------------------
     void ApplyWorldSettings()
     {
@@ -187,23 +192,23 @@ public class LevelGenerator : MonoBehaviour
             switch (arena)
             {
                 case 0: // Cozy  — up to 30×30
-                    areaWidth = Random.Range(20, 31);
-                    areaDepth = Random.Range(20, 31);
+                    areaWidth = _rng.Range(20, 31);
+                    areaDepth = _rng.Range(20, 31);
                     keyObjectClearanceRadius = 4f;
                     break;
                 case 2: // Epic  — up to 90×90
-                    areaWidth = Random.Range(60, 91);
-                    areaDepth = Random.Range(60, 91);
+                    areaWidth = _rng.Range(60, 91);
+                    areaDepth = _rng.Range(60, 91);
                     keyObjectClearanceRadius = 8f;
                     break;
                 case 3: // Insane — up to 120×120
-                    areaWidth = Random.Range(90, 121);
-                    areaDepth = Random.Range(90, 121);
+                    areaWidth = _rng.Range(90, 121);
+                    areaDepth = _rng.Range(90, 121);
                     keyObjectClearanceRadius = 10f;
                     break;
                 default: // City  — up to 60×60
-                    areaWidth = Random.Range(40, 61);
-                    areaDepth = Random.Range(40, 61);
+                    areaWidth = _rng.Range(40, 61);
+                    areaDepth = _rng.Range(40, 61);
                     keyObjectClearanceRadius = 6f;
                     break;
             }
@@ -261,7 +266,9 @@ public class LevelGenerator : MonoBehaviour
         _introSkipped = false; // reset for the new level
         StopAllCoroutines();
         ClearLevel();
-        Random.InitState(seed);
+        _rng      = new SeededRandom(seed, 0);
+        _exitRng  = new SeededRandom(seed, 1);
+        _grassRng = new SeededRandom(seed, 2);
 
         // Find ColourManager before ApplyWorldSettings so floor gets coloured correctly
         _colourManager = FindAnyObjectByType<ColourManager>();
@@ -361,7 +368,7 @@ public class LevelGenerator : MonoBehaviour
             return areaB.CompareTo(areaA); // Largest first!
         });
 
-        int totalCount = Random.Range(minBlocks, maxBlocks + 1);
+        int totalCount = _rng.Range(minBlocks, maxBlocks + 1);
 
         // Split into large (first half of sorted list) and small (second half)
         int largeCount = totalCount / 2;
@@ -388,9 +395,9 @@ public class LevelGenerator : MonoBehaviour
         {
             attempts++;
 
-            GameObject prefab = prefabs[Random.Range(0, prefabs.Count)];
+            GameObject prefab = prefabs[_rng.Range(0, prefabs.Count)];
             int[] rots = { 0, 90, 180, 270 };
-            float rotY = rots[Random.Range(0, rots.Length)];
+            float rotY = rots[_rng.Range(0, rots.Length)];
             Quaternion rot = Quaternion.Euler(0f, rotY, 0f);
 
             Vector3 pos = GetGridPosition(
@@ -400,7 +407,7 @@ public class LevelGenerator : MonoBehaviour
 
             if (IsTooCloseToReserved(pos)) continue;
 
-            float scale = Random.Range(minBlockScale, maxBlockScale);
+            float scale = _rng.Range(minBlockScale, maxBlockScale);
             Vector2 fp = GetFootprint(prefab, rotY);
 
             // Scale footprint for accurate overlap check!
@@ -442,7 +449,7 @@ public class LevelGenerator : MonoBehaviour
 
         foreach (Vector3 top in originalTops)
         {
-            if (Random.value > stackChance) continue;
+            if (_rng.value > stackChance) continue;
 
             // Build a tower by stacking until randomness or height limit stops us
             Vector3 currentTop = top;
@@ -451,11 +458,11 @@ public class LevelGenerator : MonoBehaviour
             while (true)
             {
                 // Pick from small blocks only!
-                GameObject prefab = smallBlocks[Random.Range(0, smallBlocks.Count)];
+                GameObject prefab = smallBlocks[_rng.Range(0, smallBlocks.Count)];
                 int[] rots = { 0, 90, 180, 270 };
-                float rotY = rots[Random.Range(0, rots.Length)];
+                float rotY = rots[_rng.Range(0, rots.Length)];
                 Quaternion rot = Quaternion.Euler(0f, rotY, 0f);
-                float scale = Random.Range(minBlockScale, maxBlockScale);
+                float scale = _rng.Range(minBlockScale, maxBlockScale);
 
                 // Check height before placing — stop if next block would exceed safe zone
                 float blockHeight = GetBlockHeight(prefab) * scale;
@@ -474,7 +481,7 @@ public class LevelGenerator : MonoBehaviour
                 _groundBlockTops.Add(currentTop);
 
                 // First block always places, then roll to continue stacking
-                if (Random.value > stackContinueChance) break;
+                if (_rng.value > stackContinueChance) break;
             }
         }
     }
@@ -486,16 +493,16 @@ public class LevelGenerator : MonoBehaviour
     {
         if (rampPrefabs == null || rampPrefabs.Length == 0) return;
 
-        int count = Random.Range(minRamps, maxRamps + 1);
+        int count = _rng.Range(minRamps, maxRamps + 1);
         int spawned = 0, attempts = 0;
 
         while (spawned < count && attempts < count * 5)
         {
             attempts++;
 
-            GameObject prefab = rampPrefabs[Random.Range(0, rampPrefabs.Length)];
+            GameObject prefab = rampPrefabs[_rng.Range(0, rampPrefabs.Length)];
             int[] rots = { 0, 90, 180, 270 };
-            float rotY = rots[Random.Range(0, rots.Length)];
+            float rotY = rots[_rng.Range(0, rots.Length)];
             Quaternion rot = Quaternion.Euler(0f, rotY, 0f);
 
             Vector3 pos = GetGridPosition(
@@ -696,7 +703,7 @@ public class LevelGenerator : MonoBehaviour
     {
         float hover = hoverHeight < 0f ? collectibleHeight : hoverHeight;
 
-        if (Random.value > elevatedPlacementChance || _groundBlockTops.Count == 0)
+        if (_rng.value > elevatedPlacementChance || _groundBlockTops.Count == 0)
         {
             // Floor placement — use floorY directly to avoid raycasting onto stacked blocks
             return new Vector3(reserved.x, floorY + hover, reserved.z);
@@ -766,8 +773,8 @@ public class LevelGenerator : MonoBehaviour
             bool reserved = false;
             while (attempts < 100)
             {
-                float x = Random.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
-                float z = Random.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
+                float x = _rng.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
+                float z = _rng.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
                 Vector3 c = new Vector3(x, floorY, z);
                 if (!IsTooCloseToReserved(c, effectiveClearance)) { AddReservation(c, effectiveClearance); reserved = true; break; }
                 attempts++;
@@ -779,8 +786,8 @@ public class LevelGenerator : MonoBehaviour
                 float halfRadius = effectiveClearance * 0.5f;
                 for (int tries = 0; tries < 100; tries++)
                 {
-                    float x = Random.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
-                    float z = Random.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
+                    float x = _rng.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
+                    float z = _rng.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
                     Vector3 c = new Vector3(x, floorY, z);
                     if (!IsTooCloseToReserved(c, halfRadius)) { AddReservation(c, halfRadius); reserved = true; break; }
                 }
@@ -788,7 +795,7 @@ public class LevelGenerator : MonoBehaviour
                 // Last resort — place at a random safe-ish spot
                 if (!reserved)
                 {
-                    Vector3 fallback = new Vector3(Random.Range(-areaWidth / 4f, areaWidth / 4f), floorY, Random.Range(-areaDepth / 4f, areaDepth / 4f));
+                    Vector3 fallback = new Vector3(_rng.Range(-areaWidth / 4f, areaWidth / 4f), floorY, _rng.Range(-areaDepth / 4f, areaDepth / 4f));
                     AddReservation(fallback, 1f);
                     Debug.LogWarning("Collectible " + i + " placed at fallback position!");
                 }
@@ -803,7 +810,7 @@ public class LevelGenerator : MonoBehaviour
 
         // Index N+0 — Spawn, south edge (PlaceSpawnPoint reads this)
         AddReservation(new Vector3(
-            Random.Range(-areaWidth / 4f, areaWidth / 4f), floorY,
+            _rng.Range(-areaWidth / 4f, areaWidth / 4f), floorY,
             -areaDepth / 2f + 3f), effectiveClearance);
 
         // Index N+1 — Delivery zone, anywhere in the play area
@@ -811,8 +818,8 @@ public class LevelGenerator : MonoBehaviour
         int attempts = 0;
         while (attempts < 30)
         {
-            float x = Random.Range(-areaWidth / 2f + 8f, areaWidth / 2f - 8f);
-            float z = Random.Range(-areaDepth / 2f + 8f, areaDepth / 2f - 8f);
+            float x = _rng.Range(-areaWidth / 2f + 8f, areaWidth / 2f - 8f);
+            float z = _rng.Range(-areaDepth / 2f + 8f, areaDepth / 2f - 8f);
             Vector3 c = new Vector3(x, floorY, z);
             if (!IsTooCloseToReserved(c, effectiveClearance)) { AddReservation(c, effectiveClearance); dzPlaced = true; break; }
             attempts++;
@@ -822,7 +829,7 @@ public class LevelGenerator : MonoBehaviour
 
         // Index N+2 — Exit, north edge (PlaceExit reads this)
         AddReservation(new Vector3(
-            Random.Range(-areaWidth / 4f, areaWidth / 4f), floorY,
+            _rng.Range(-areaWidth / 4f, areaWidth / 4f), floorY,
             areaDepth / 2f - 4f), effectiveClearance);
     }
 
@@ -877,8 +884,8 @@ public class LevelGenerator : MonoBehaviour
 
         for (int attempt = 0; attempt < 40 && !found; attempt++)
         {
-            float x = Random.Range(-areaWidth / 2f + 6f, areaWidth / 2f - 6f);
-            float z = Random.Range(-areaDepth / 2f + 6f, areaDepth / 2f - 6f);
+            float x = _rng.Range(-areaWidth / 2f + 6f, areaWidth / 2f - 6f);
+            float z = _rng.Range(-areaDepth / 2f + 6f, areaDepth / 2f - 6f);
 
             // Start checking from just above the floor, step up until clear
             for (float checkY = floorY + 0.5f; checkY < floorY + 40f; checkY += 1f)
@@ -942,8 +949,8 @@ public class LevelGenerator : MonoBehaviour
 
         for (int attempt = 0; attempt < 40 && !found; attempt++)
         {
-            float x = Random.Range(-areaWidth / 2f + 6f, areaWidth / 2f - 6f);
-            float z = Random.Range(-areaDepth / 2f + 6f, areaDepth / 2f - 6f);
+            float x = _rng.Range(-areaWidth / 2f + 6f, areaWidth / 2f - 6f);
+            float z = _rng.Range(-areaDepth / 2f + 6f, areaDepth / 2f - 6f);
 
             for (float checkY = floorY + 0.5f; checkY < floorY + 40f; checkY += 1f)
             {
@@ -989,7 +996,7 @@ public class LevelGenerator : MonoBehaviour
             List<Vector3> shuffled = new List<Vector3>(_groundBlockTops);
             for (int i = shuffled.Count - 1; i > 0; i--)
             {
-                int j = Random.Range(0, i + 1);
+                int j = _exitRng.Range(0, i + 1);
                 Vector3 tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
             }
 
@@ -1015,8 +1022,8 @@ public class LevelGenerator : MonoBehaviour
         // Tier 3 — floor placement with exit clearance
         for (int i = 0; i < 40; i++)
         {
-            float x = Random.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
-            float z = Random.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
+            float x = _exitRng.Range(-areaWidth / 2f + 4f, areaWidth / 2f - 4f);
+            float z = _exitRng.Range(-areaDepth / 2f + 4f, areaDepth / 2f - 4f);
             Vector3 candidate = new Vector3(x, floorY, z);
             if (IsTooCloseToReserved(candidate, exitClearanceRadius)) continue;
             if (OverlapsExistingBlock(x, z, exitFootprint)) continue;
@@ -1026,8 +1033,8 @@ public class LevelGenerator : MonoBehaviour
         // Tier 4 — floor placement, no clearance check
         for (int i = 0; i < 40; i++)
         {
-            float fx = Random.Range(-areaWidth / 3f, areaWidth / 3f);
-            float fz = Random.Range(-areaDepth / 3f, areaDepth / 3f);
+            float fx = _exitRng.Range(-areaWidth / 3f, areaWidth / 3f);
+            float fz = _exitRng.Range(-areaDepth / 3f, areaDepth / 3f);
             if (OverlapsExistingBlock(fx, fz, exitFootprint)) continue;
             return new Vector3(fx, GetSurfaceHeight(fx, fz) + exitHeight, fz);
         }
@@ -1043,7 +1050,7 @@ public class LevelGenerator : MonoBehaviour
     {
         if (stepStonePrefab == null || _spawnedBlocks.Count == 0) return;
 
-        int totalCount = Random.Range(minStepStones, maxStepStones + 1);
+        int totalCount = _rng.Range(minStepStones, maxStepStones + 1);
         int spawned = 0, attempts = 0;
 
         while (spawned < totalCount && attempts < totalCount * 5)
@@ -1051,7 +1058,7 @@ public class LevelGenerator : MonoBehaviour
             attempts++;
 
             // Pick a random existing block to attach/neighbour
-            GameObject block = _spawnedBlocks[Random.Range(0, _spawnedBlocks.Count)];
+            GameObject block = _spawnedBlocks[_rng.Range(0, _spawnedBlocks.Count)];
             if (block == null) continue;
 
             Vector3 blockPos = block.transform.position;
@@ -1060,7 +1067,7 @@ public class LevelGenerator : MonoBehaviour
 
             // Pick a random side (x+, x-, z+, z-)
             Vector3 sideDir = Vector3.zero;
-            int side = Random.Range(0, 4);
+            int side = _rng.Range(0, 4);
             if (side == 0) sideDir = Vector3.right;
             else if (side == 1) sideDir = Vector3.left;
             else if (side == 2) sideDir = Vector3.forward;
@@ -1072,10 +1079,10 @@ public class LevelGenerator : MonoBehaviour
             float sideDistance = (Mathf.Abs(sideDir.x) > 0.5f ? scaledFp.x : scaledFp.y) * 0.5f;
 
             // Random height on the block side
-            float stoneY = blockPos.y + Random.Range(stepStoneMinHeight, Mathf.Min(stepStoneMaxHeight, blockHeight));
+            float stoneY = blockPos.y + _rng.Range(stepStoneMinHeight, Mathf.Min(stepStoneMaxHeight, blockHeight));
 
             // 50/50 shelf vs helper
-            bool isShelf = Random.value < 0.5f;
+            bool isShelf = _rng.value < 0.5f;
             float outOffset = isShelf ? sideDistance + 0.5f : sideDistance + stepStoneHelperOffset;
 
             Vector3 stonePos = new Vector3(
@@ -1110,7 +1117,7 @@ public class LevelGenerator : MonoBehaviour
 
         // Apply current colour scheme to all step stones
         if (_colourManager != null)
-            _colourManager.ApplyToStepStones(_spawnedStepStones);
+            _colourManager.ApplyToStepStones(_spawnedStepStones, _rng);
     }
 
     // -------------------------------------------------------------------------
@@ -1126,7 +1133,7 @@ public class LevelGenerator : MonoBehaviour
             yield break;
         }
 
-        int clusterCount = Random.Range(minClusters, maxClusters + 1);
+        int clusterCount = _grassRng.Range(minClusters, maxClusters + 1);
 
         for (int c = 0; c < clusterCount; c++)
         {
@@ -1135,8 +1142,8 @@ public class LevelGenerator : MonoBehaviour
             bool foundCentre = false;
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                float x = Random.Range(-areaWidth * 0.45f, areaWidth * 0.45f);
-                float z = Random.Range(-areaDepth * 0.45f, areaDepth * 0.45f);
+                float x = _grassRng.Range(-areaWidth * 0.45f, areaWidth * 0.45f);
+                float z = _grassRng.Range(-areaDepth * 0.45f, areaDepth * 0.45f);
                 Ray centreRay = new Ray(new Vector3(x, 100f, z), Vector3.down);
                 RaycastHit centreHit;
                 if (!Physics.Raycast(centreRay, out centreHit, 200f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
@@ -1149,10 +1156,10 @@ public class LevelGenerator : MonoBehaviour
             if (!foundCentre) continue;
 
             // Scatter cubes around the centre
-            int cubeCount = Random.Range(minCubesPerCluster, maxCubesPerCluster + 1);
+            int cubeCount = _grassRng.Range(minCubesPerCluster, maxCubesPerCluster + 1);
             for (int i = 0; i < cubeCount; i++)
             {
-                Vector2 offset = Random.insideUnitCircle * clusterRadius;
+                Vector2 offset = _grassRng.insideUnitCircle * clusterRadius;
                 float cx = centre.x + offset.x;
                 float cz = centre.z + offset.y;
 
@@ -1163,11 +1170,11 @@ public class LevelGenerator : MonoBehaviour
                 // Higher surface = smaller cube
                 float heightT = Mathf.Clamp01((grassHit.point.y - floorY) / maxTowerHeight);
                 float sizeMax = Mathf.Lerp(cubeGrassMaxSize, 0.08f, heightT);
-                float cubeSize = Random.Range(0.05f, sizeMax);
+                float cubeSize = _grassRng.Range(0.05f, sizeMax);
                 float half = cubeSize * 0.5f;
 
                 int[] rots = { 0, 90, 180, 270 };
-                float rotY = rots[Random.Range(0, rots.Length)];
+                float rotY = rots[_grassRng.Range(0, rots.Length)];
 
                 float pivotOffset = (cubeGrassPrefab != null) ? 0f : half;
                 Vector3 grassPos = new Vector3(cx, grassHit.point.y + pivotOffset, cz);
@@ -1234,7 +1241,7 @@ public class LevelGenerator : MonoBehaviour
     IEnumerator SpawnOsselGrassCoroutine()
     {
         osselGrass.Clear();
-        int clusterCount = Random.Range(minClusters, maxClusters + 1);
+        int clusterCount = _grassRng.Range(minClusters, maxClusters + 1);
         int placedThisFrame = 0;
 
         for (int c = 0; c < clusterCount; c++)
@@ -1244,8 +1251,8 @@ public class LevelGenerator : MonoBehaviour
             bool foundCentre = false;
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                float x = Random.Range(-areaWidth * 0.45f, areaWidth * 0.45f);
-                float z = Random.Range(-areaDepth * 0.45f, areaDepth * 0.45f);
+                float x = _grassRng.Range(-areaWidth * 0.45f, areaWidth * 0.45f);
+                float z = _grassRng.Range(-areaDepth * 0.45f, areaDepth * 0.45f);
                 if (!Physics.Raycast(new Vector3(x, 100f, z), Vector3.down, out RaycastHit centreHit, 200f,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 Vector3 candidate = new Vector3(x, centreHit.point.y, z);
@@ -1257,11 +1264,11 @@ public class LevelGenerator : MonoBehaviour
             if (!foundCentre) continue;
 
             int clumpCount = Mathf.Max(1, Mathf.RoundToInt(
-                Random.Range(minCubesPerCluster, maxCubesPerCluster + 1) * osselClumpsPerCluster));
+                _grassRng.Range(minCubesPerCluster, maxCubesPerCluster + 1) * osselClumpsPerCluster));
 
             for (int i = 0; i < clumpCount; i++)
             {
-                Vector2 offset = Random.insideUnitCircle * clusterRadius;
+                Vector2 offset = _grassRng.insideUnitCircle * clusterRadius;
                 Vector3 rayStart = new Vector3(centre.x + offset.x, 100f, centre.z + offset.y);
                 if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, 200f,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
@@ -1271,7 +1278,7 @@ public class LevelGenerator : MonoBehaviour
 
                 // Higher surface = smaller clump
                 float heightT = Mathf.Clamp01((hit.point.y - floorY) / maxTowerHeight);
-                float size = Random.Range(osselClumpMinSize, osselClumpMaxSize) * (1f - heightT * osselHighShrink);
+                float size = _grassRng.Range(osselClumpMinSize, osselClumpMaxSize) * (1f - heightT * osselHighShrink);
 
                 osselGrass.AddClump(hit.point, size);
 
@@ -1386,10 +1393,10 @@ public class LevelGenerator : MonoBehaviour
     // -------------------------------------------------------------------------
     Vector3 GetGridPosition(float minX, float maxX, float minZ, float maxZ, float y)
     {
-        float x = Mathf.Round(Random.Range(minX, maxX) / gridSize) * gridSize;
-        float z = Mathf.Round(Random.Range(minZ, maxZ) / gridSize) * gridSize;
-        x += Random.Range(-gridRandomOffset, gridRandomOffset);
-        z += Random.Range(-gridRandomOffset, gridRandomOffset);
+        float x = Mathf.Round(_rng.Range(minX, maxX) / gridSize) * gridSize;
+        float z = Mathf.Round(_rng.Range(minZ, maxZ) / gridSize) * gridSize;
+        x += _rng.Range(-gridRandomOffset, gridRandomOffset);
+        z += _rng.Range(-gridRandomOffset, gridRandomOffset);
         x = Mathf.Clamp(x, -areaWidth / 2f + 2f, areaWidth / 2f - 2f);
         z = Mathf.Clamp(z, -areaDepth / 2f + 2f, areaDepth / 2f - 2f);
         return new Vector3(x, y, z);
@@ -1398,9 +1405,16 @@ public class LevelGenerator : MonoBehaviour
     float GetSurfaceHeight(float x, float z)
     {
         Ray ray = new Ray(new Vector3(x, 100f, z), Vector3.down);
-        RaycastHit hit;
-        if (Physics.Raycast(ray, out hit, 200f)) return hit.point.y;
-        return floorY;
+        // Ignore the player: someone standing here must not change the height
+        float nearest = float.MaxValue;
+        float y = floorY;
+        foreach (RaycastHit hit in Physics.RaycastAll(ray, 200f))
+        {
+            if (hit.distance >= nearest || hit.collider.GetComponentInParent<PlayerController>() != null) continue;
+            nearest = hit.distance;
+            y = hit.point.y;
+        }
+        return y;
     }
 
     public void ResetCollectibles()

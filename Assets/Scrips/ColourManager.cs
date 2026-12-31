@@ -70,7 +70,7 @@ public class ColourManager : MonoBehaviour
     // -------------------------------------------------------------------------
     // Called by LevelGenerator after stepping stones are spawned
     // -------------------------------------------------------------------------
-    public void ApplyToStepStones(List<GameObject> stones)
+    public void ApplyToStepStones(List<GameObject> stones, SeededRandom rng)
     {
         if (_currentScheme == null || stones == null) return;
 
@@ -85,7 +85,7 @@ public class ColourManager : MonoBehaviour
         {
             if (stone == null) continue;
 
-            Material chosen = shades[Random.Range(0, shades.Length)];
+            Material chosen = shades[rng.Range(0, shades.Length)];
             if (chosen == null) continue;
 
             Renderer[] renderers = stone.GetComponentsInChildren<Renderer>();

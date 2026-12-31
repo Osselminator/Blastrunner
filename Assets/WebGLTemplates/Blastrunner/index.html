@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{{ PRODUCT_NAME }}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* The game always fills the window. The game itself keeps the 16:9 picture. */
+  #unity-canvas { display: block; width: 100vw; height: 100vh; background: #000; outline: none; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             background: #1a8fd0; color: #fff; font: bold 20px/1.4 system-ui, sans-serif; text-align: center; }
+  #bar { width: min(60vw, 420px); height: 14px; margin-top: 16px; border: 2px solid #fff; border-radius: 9px; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #ff6347; }
+  #fullscreen { position: fixed; right: 10px; bottom: 10px; width: 36px; height: 36px; border: 0; border-radius: 6px;
+                background: rgba(0,0,0,.35); color: #fff; font-size: 20px; cursor: pointer; display: none; }
+  #fps { position: fixed; left: 8px; bottom: 8px; padding: 2px 8px; background: rgba(0,0,0,.6); color: #ff0;
+         font: bold 16px monospace; display: none; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><div id="message">Loading {{{ PRODUCT_NAME }}}</div><div id="bar"><div id="fill"></div></div></div>
+<button id="fullscreen" title="Full screen">&#x26F6;</button>
+<div id="fps"></div>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const canvas = $("unity-canvas");
+  // Never draw more than 1920 x 1080 pixels: big or sharp screens would only make the game slower.
+  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 1920 / innerWidth, 1080 / innerHeight);
+  const config = {
+    arguments: [],
+    dataUrl: "Build/{{{ DATA_FILENAME }}}",
+    frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+    codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+    productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+    productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    devicePixelRatio: pixelRatio(),
+    autoSyncPersistentDataPath: true,
+    showBanner: (msg, type) => { console.log(type + ": " + msg); if (type === "error") $("message").textContent = msg; }
+  };
+  createUnityInstance(canvas, config, p => { $("fill").style.width = Math.round(p * 100) + "%"; }).then(unity => {
+    $("loading").remove();
+    canvas.focus();
+    addEventListener("resize", () => { unity.Module.devicePixelRatio = pixelRatio(); });
+    $("fullscreen").style.display = "block";
+    $("fullscreen").onclick = () => { unity.SetFullscreen(1); canvas.focus(); };
+  }).catch(e => { $("message").textContent = "The game could not start: " + e; });
+
+  // Test helper: add ?fps to the address to see frames per second and the slowest frame of each second
+  if (location.search.includes("fps")) {
+    $("fps").style.display = "block";
+    let n = 0, start = performance.now(), last = start, worst = 0;
+    (function tick() {
+      const now = performance.now(); worst = Math.max(worst, now - last); last = now; n++;
+      if (now - start >= 1000) {
+        $("fps").textContent = Math.round(n * 1000 / (now - start)) + " fps, slowest " + Math.round(worst) + " ms";
+        n = 0; worst = 0; start = now;
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+</script>
+</body>
+</html>

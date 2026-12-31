@@ -82,7 +82,12 @@ public class StartScreen : MonoBehaviour
 
     // Main menu
     private int _mainIndex;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // No "Quit" in the browser: a web page can't close itself, the game would just freeze
+    private static readonly string[] MAIN_ITEMS = { "Create Your World", "How to Play", "Select Your Character", "Press Start" };
+#else
     private static readonly string[] MAIN_ITEMS = { "Create Your World", "How to Play", "Select Your Character", "Press Start", "Quit" };
+#endif
 
     // How to Play
     private int _slideIndex;
