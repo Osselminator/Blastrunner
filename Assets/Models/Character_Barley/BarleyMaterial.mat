@@ -37,6 +37,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _SampleTexture2D_331a4145e8ae4d80a9ed7684ea6a62c1_Texture_1_Texture2D:
+        m_Texture: {fileID: 2800000, guid: e46b0c1d85a24973b1f79c3e2a5d8064, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SampleTexture2D_3e98b67f467a4dc1b9ab448926cb56b9_Texture_1_Texture2D:
         m_Texture: {fileID: 2800000, guid: 901ffd5c634d0304080678a848f36b11, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -64,6 +68,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _DissolveAmount: -0.1
+    - _FaceBrightness: 0.188
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflections: 1

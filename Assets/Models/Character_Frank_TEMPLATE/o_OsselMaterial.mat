@@ -49,6 +49,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 3952eb45855a20e4585df2d6eb9527e8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SampleTexture2D_a8bbc82f526a4159a67ee7b7334b9682_Texture_1_Texture2D:
+        m_Texture: {fileID: 2800000, guid: 7c1f4e0b9a5d4c3e8b62d0f1a4937e58, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SampleTexture2D_ae19e49a5e684c0fad68dbd33d0ebe66_Texture_1_Texture2D:
         m_Texture: {fileID: 2800000, guid: 901ffd5c634d0304080678a848f36b11, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -76,6 +80,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _DissolveAmount: 0
+    - _FaceBrightness: 0.188
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflections: 1
